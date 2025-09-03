@@ -1,6 +1,6 @@
 {
-  "name": "wplacer",
-  "version": "5.2.3",
+  "name": "wplacer_staging_server_only",
+  "version": "999.999.999",
   "main": "server.js",
   "type": "module",
   "author": "luluwaffless and JinxTheCatto",

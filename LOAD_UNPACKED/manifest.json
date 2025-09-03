@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "wplacer (STAGING SERVER)",
-  "version": "4.2-staging",
-  "description": "Automatically sends session and Turnstile tokens from staging.wplace.live to a wplacer server.",
+  "version": "1.0",
+  "description": "ONLY WORKS ON STAGING SERVER!!!!!!!!!",
   "permissions": [
     "storage",
     "cookies",

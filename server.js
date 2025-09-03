@@ -2224,13 +2224,17 @@ const diffVer = (v1, v2) => {
                     } catch {}
                     ws.on('close', () => wsClients[type].delete(ws));
                 });
-
-                // Watch logs.log and errors.log for changes
-                const logFiles = [
+                
+                const logFilesToWatch = [
                     { file: path.join(DATA_DIR, 'logs.log'), type: 'logs' },
                     { file: path.join(DATA_DIR, 'errors.log'), type: 'errors' }
                 ];
-                for (const { file, type } of logFiles) {
+                for (const { file } of logFilesToWatch) {
+                    if (!existsSync(file)) {
+                        writeFileSync(file, '', { flag: 'w' });
+                    }
+                }
+                for (const { file, type } of logFilesToWatch) {
                     let lastSize = 0;
                     try { lastSize = statSync(file).size; } catch {}
                     watch(file, { persistent: false }, (event) => {
