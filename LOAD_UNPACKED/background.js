@@ -13,7 +13,7 @@ const getSettings = async () => {
 
 const getServerUrl = async (path = '') => {
     const { host, port } = await getSettings();
-    return `http://${host}:${port}${path}`;
+    return 'http://${host}:${port}${path}';
 };
 
 // --- Token Refresh Logic ---
@@ -23,7 +23,7 @@ const pollForTokenRequest = async () => {
         const url = await getServerUrl("/token-needed");
         const response = await fetch(url);
         if (!response.ok) {
-            console.warn(`wplacer: Server poll failed with status: ${response.status}`);
+            console.warn('wplacer: Server poll failed with status: ${ response.status }');
             return;
         }
         const data = await response.json();
@@ -38,18 +38,18 @@ const pollForTokenRequest = async () => {
 
 const initiateReload = async () => {
     try {
-        const tabs = await chrome.tabs.query({ url: "https://staging.wplace.live/*" });
+        const tabs = await chrome.tabs.query({ url: "https://staging.wplace.live/" });
         if (tabs.length === 0) {
             console.warn("wplacer: Token requested, but no staging.wplace.live tabs are open.");
             return;
         }
         const targetTab = tabs.find(t => t.active) || tabs[0];
-        console.log(`wplacer: Sending reload command to tab #${targetTab.id}`);
+        console.log('wplacer: Sending reload command to tab #${ targetTab.id }');
         await chrome.tabs.sendMessage(targetTab.id, { action: "reloadForToken" });
     } catch (error) {
         // It's possible the content script isn't loaded yet, so we can try a direct reload as a fallback.
         console.error("wplacer: Error sending reload message to tab, falling back to direct reload.", error);
-        const targetTab = (await chrome.tabs.query({ url: "https://staging.wplace.live/*" }))[0];
+        const targetTab = (await chrome.tabs.query({ url: "https://staging.wplace.live/" }))[0];
         if (targetTab) {
             chrome.tabs.reload(targetTab.id);
         }
@@ -59,6 +59,9 @@ const initiateReload = async () => {
 // --- User/Cookie Management ---
 const sendCookie = async (callback) => {
     const getCookie = (details) => new Promise(resolve => chrome.cookies.get(details, cookie => resolve(cookie)));
+    IGNORE_WHEN_COPYING_START
+    IGNORE_WHEN_COPYING_END
+
 
     const [jCookie, sCookie] = await Promise.all([
         getCookie({ url: "https://backend-staging.wplace.live", name: "j" }),
@@ -86,11 +89,14 @@ const sendCookie = async (callback) => {
     } catch (error) {
         if (callback) callback({ success: false, error: "Could not connect to the wplacer server." });
     }
+
+
+
 };
 
 const quickLogout = (callback) => {
     const origin = "https://backend-staging.wplace.live/";
-    console.log(`wplacer: Clearing browsing data for ${origin}`);
+    console.log("wplacer: Clearing browsing data for ${ origin }");
     chrome.browsingData.remove({
         origins: [origin]
     }, {
@@ -143,14 +149,14 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
     if (changeInfo.status === 'complete' && tab.url?.startsWith("https://staging.wplace.live")) {
         console.log("wplacer: staging.wplace.live tab loaded. Sending cookie.");
-        sendCookie(response => console.log(`wplacer: Cookie send status: ${response.success ? 'Success' : 'Failed'}`));
+        sendCookie(response => console.log("wplacer: Cookie send status: ${ response.success ? 'Success' : 'Failed' }"));
     }
 });
 
 chrome.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === COOKIE_ALARM_NAME) {
         console.log("wplacer: Periodic alarm triggered. Sending cookie.");
-        sendCookie(response => console.log(`wplacer: Periodic cookie refresh: ${response.success ? 'Success' : 'Failed'}`));
+        sendCookie(response => console.log("wplacer: Periodic cookie refresh: ${ response.success ? 'Success' : 'Failed' }"));
     } else if (alarm.name === POLL_ALARM_NAME) {
         pollForTokenRequest();
     }
