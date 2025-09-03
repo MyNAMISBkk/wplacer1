@@ -5,7 +5,9 @@ process.on('uncaughtException', (err) => {
         let port = '';
         const match = err.message.match(/:(\d+)/);
         if (match) port = match[1];
-        console.error(`\n❌ Permission denied for port${port ? ' ' + port : ''}.\nYou do not have permission to bind to this port.${port ? ' (' + port + ')' : ''}\nPlease use a different port (e.g., 3000) or run with elevated privileges.\n`);
+        console.error(
+            `\n❌ Permission denied for port${port ? ' ' + port : ''}.\nYou do not have permission to bind to this port.${port ? ' (' + port + ')' : ''}\nPlease use a different port (e.g., 3000) or run with elevated privileges.\n`
+        );
         process.exit(1);
     }
     throw err;
@@ -82,10 +84,7 @@ const HTTP_STATUS = {
 
 if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true });
 // Ensure logs.log and errors.log exist
-const logFiles = [
-    path.join(DATA_DIR, 'logs.log'),
-    path.join(DATA_DIR, 'errors.log')
-];
+const logFiles = [path.join(DATA_DIR, 'logs.log'), path.join(DATA_DIR, 'errors.log')];
 for (const file of logFiles) {
     if (!existsSync(file)) {
         writeFileSync(file, '', { flag: 'w' });
@@ -157,35 +156,135 @@ class NetworkError extends Error {
 // ---------- palette ----------
 
 const palette = {
-    '0,0,0': 1, '60,60,60': 2, '120,120,120': 3, '210,210,210': 4, '255,255,255': 5,
-    '96,0,24': 6, '237,28,36': 7, '255,127,39': 8, '246,170,9': 9, '249,221,59': 10,
-    '255,250,188': 11, '14,185,104': 12, '19,230,123': 13, '135,255,94': 14, '12,129,110': 15,
-    '16,174,166': 16, '19,225,190': 17, '40,80,158': 18, '64,147,228': 19, '96,247,242': 20,
-    '107,80,246': 21, '153,177,251': 22, '120,12,153': 23, '170,56,185': 24, '224,159,249': 25,
-    '203,0,122': 26, '236,31,128': 27, '243,141,169': 28, '104,70,52': 29, '149,104,42': 30,
-    '248,178,119': 31, '170,170,170': 32, '165,14,30': 33, '250,128,114': 34, '228,92,26': 35,
-    '214,181,148': 36, '156,132,49': 37, '197,173,49': 38, '232,212,95': 39, '74,107,58': 40,
-    '90,148,74': 41, '132,197,115': 42, '15,121,159': 43, '187,250,242': 44, '125,199,255': 45,
-    '77,49,184': 46, '74,66,132': 47, '122,113,196': 48, '181,174,241': 49, '219,164,99': 50,
-    '209,128,81': 51, '255,197,165': 52, '155,82,73': 53, '209,128,120': 54, '250,182,164': 55,
-    '123,99,82': 56, '156,132,107': 57, '51,57,65': 58, '109,117,141': 59, '179,185,209': 60,
-    '109,100,63': 61, '148,140,107': 62, '205,197,158': 63,
+    '0,0,0': 1,
+    '60,60,60': 2,
+    '120,120,120': 3,
+    '210,210,210': 4,
+    '255,255,255': 5,
+    '96,0,24': 6,
+    '237,28,36': 7,
+    '255,127,39': 8,
+    '246,170,9': 9,
+    '249,221,59': 10,
+    '255,250,188': 11,
+    '14,185,104': 12,
+    '19,230,123': 13,
+    '135,255,94': 14,
+    '12,129,110': 15,
+    '16,174,166': 16,
+    '19,225,190': 17,
+    '40,80,158': 18,
+    '64,147,228': 19,
+    '96,247,242': 20,
+    '107,80,246': 21,
+    '153,177,251': 22,
+    '120,12,153': 23,
+    '170,56,185': 24,
+    '224,159,249': 25,
+    '203,0,122': 26,
+    '236,31,128': 27,
+    '243,141,169': 28,
+    '104,70,52': 29,
+    '149,104,42': 30,
+    '248,178,119': 31,
+    '170,170,170': 32,
+    '165,14,30': 33,
+    '250,128,114': 34,
+    '228,92,26': 35,
+    '214,181,148': 36,
+    '156,132,49': 37,
+    '197,173,49': 38,
+    '232,212,95': 39,
+    '74,107,58': 40,
+    '90,148,74': 41,
+    '132,197,115': 42,
+    '15,121,159': 43,
+    '187,250,242': 44,
+    '125,199,255': 45,
+    '77,49,184': 46,
+    '74,66,132': 47,
+    '122,113,196': 48,
+    '181,174,241': 49,
+    '219,164,99': 50,
+    '209,128,81': 51,
+    '255,197,165': 52,
+    '155,82,73': 53,
+    '209,128,120': 54,
+    '250,182,164': 55,
+    '123,99,82': 56,
+    '156,132,107': 57,
+    '51,57,65': 58,
+    '109,117,141': 59,
+    '179,185,209': 60,
+    '109,100,63': 61,
+    '148,140,107': 62,
+    '205,197,158': 63,
 };
 const VALID_COLOR_IDS = new Set([-1, 0, ...Object.values(palette)]);
 const COLOR_NAMES = {
-    1: 'Black', 2: 'Dark Gray', 3: 'Gray', 4: 'Light Gray', 5: 'White',
-    6: 'Dark Red', 7: 'Red', 8: 'Orange', 9: 'Light Orange', 10: 'Yellow', 11: 'Light Yellow',
-    12: 'Dark Green', 13: 'Green', 14: 'Light Green', 15: 'Dark Teal', 16: 'Teal', 17: 'Light Teal',
-    18: 'Dark Blue', 19: 'Blue', 20: 'Light Blue', 21: 'Indigo', 22: 'Periwinkle',
-    23: 'Dark Purple', 24: 'Purple', 25: 'Lavender', 26: 'Dark Pink', 27: 'Pink', 28: 'Light Pink',
-    29: 'Dark Brown', 30: 'Brown', 31: 'Light Brown',
-    32: '★ Gray', 33: '★ Maroon', 34: '★ Salmon', 35: '★ Burnt Orange', 36: '★ Tan',
-    37: '★ Dark Gold', 38: '★ Gold', 39: '★ Light Gold', 40: '★ Olive', 41: '★ Forest Green',
-    42: '★ Lime Green', 43: '★ Dark Aqua', 44: '★ Cyan', 45: '★ Sky Blue', 46: '★ Royal Blue',
-    47: '★ Navy', 48: '★ Light Purple', 49: '★ Lilac', 50: '★ Ochre', 51: '★ Terracotta',
-    52: '★ Peach', 53: '★ Dark Rose', 54: '★ Rose', 55: '★ Light Rose', 56: '★ Taupe',
-    57: '★ Light Taupe', 58: '★ Charcoal', 59: '★ Slate', 60: '★ Light Slate', 61: '★ Khaki',
-    62: '★ Light Khaki', 63: '★ Beige'
+    1: 'Black',
+    2: 'Dark Gray',
+    3: 'Gray',
+    4: 'Light Gray',
+    5: 'White',
+    6: 'Dark Red',
+    7: 'Red',
+    8: 'Orange',
+    9: 'Light Orange',
+    10: 'Yellow',
+    11: 'Light Yellow',
+    12: 'Dark Green',
+    13: 'Green',
+    14: 'Light Green',
+    15: 'Dark Teal',
+    16: 'Teal',
+    17: 'Light Teal',
+    18: 'Dark Blue',
+    19: 'Blue',
+    20: 'Light Blue',
+    21: 'Indigo',
+    22: 'Periwinkle',
+    23: 'Dark Purple',
+    24: 'Purple',
+    25: 'Lavender',
+    26: 'Dark Pink',
+    27: 'Pink',
+    28: 'Light Pink',
+    29: 'Dark Brown',
+    30: 'Brown',
+    31: 'Light Brown',
+    32: '★ Gray',
+    33: '★ Maroon',
+    34: '★ Salmon',
+    35: '★ Burnt Orange',
+    36: '★ Tan',
+    37: '★ Dark Gold',
+    38: '★ Gold',
+    39: '★ Light Gold',
+    40: '★ Olive',
+    41: '★ Forest Green',
+    42: '★ Lime Green',
+    43: '★ Dark Aqua',
+    44: '★ Cyan',
+    45: '★ Sky Blue',
+    46: '★ Royal Blue',
+    47: '★ Navy',
+    48: '★ Light Purple',
+    49: '★ Lilac',
+    50: '★ Ochre',
+    51: '★ Terracotta',
+    52: '★ Peach',
+    53: '★ Dark Rose',
+    54: '★ Rose',
+    55: '★ Light Rose',
+    56: '★ Taupe',
+    57: '★ Light Taupe',
+    58: '★ Charcoal',
+    59: '★ Slate',
+    60: '★ Light Slate',
+    61: '★ Khaki',
+    62: '★ Light Khaki',
+    63: '★ Beige',
 };
 
 // ---------- Charge prediction cache ----------
@@ -398,7 +497,9 @@ class WPlacer {
             return await this.browser.fetch(url, optsWithTimeout);
         } catch (error) {
             if (error.code === 'InvalidArg') {
-                throw new NetworkError(`Internal fetch error (InvalidArg) for URL: ${url}. This may be a temporary network issue or a problem with a proxy.`);
+                throw new NetworkError(
+                    `Internal fetch error (InvalidArg) for URL: ${url}. This may be a temporary network issue or a problem with a proxy.`
+                );
             }
             // Re-throw other errors
             throw error;
@@ -440,7 +541,9 @@ class WPlacer {
         try {
             const userInfo = JSON.parse(bodyText);
             if (userInfo.error === 'Unauthorized')
-                throw new NetworkError('(401) Unauthorized. The cookie may be invalid or the current IP/proxy is rate-limited.');
+                throw new NetworkError(
+                    '(401) Unauthorized. The cookie may be invalid or the current IP/proxy is rate-limited.'
+                );
             if (userInfo.error) throw new Error(`(500) Auth failed: "${userInfo.error}".`);
             if (userInfo.id && userInfo.name) {
                 this.userInfo = userInfo;
@@ -469,7 +572,7 @@ class WPlacer {
     /*
      * Load all tiles intersecting the template bounding box into memory.
      * Converts to palette IDs for quick mismatch checks.
-    */
+     */
     async loadTiles() {
         this.tiles.clear();
         const [tx, ty, px, py] = this.coords;
@@ -551,7 +654,9 @@ class WPlacer {
 
         // classify
         if (response.status === HTTP_STATUS.UNAUTH && response.data.error === 'Unauthorized')
-            throw new NetworkError('(401) Unauthorized during paint. The cookie may be invalid or the current IP/proxy is rate-limited.');
+            throw new NetworkError(
+                '(401) Unauthorized during paint. The cookie may be invalid or the current IP/proxy is rate-limited.'
+            );
         if (
             response.status === HTTP_STATUS.FORBIDDEN &&
             (response.data.error === 'refresh' || response.data.error === 'Unauthorized')
@@ -663,7 +768,11 @@ class WPlacer {
         let mismatched = this._getMismatchedPixels(currentSkip, colorFilter);
         if (mismatched.length === 0) return 0;
 
-        log(this.userInfo.id, this.userInfo.name, `[${this.templateName}] Found ${mismatched.length} paintable pixels.`);
+        log(
+            this.userInfo.id,
+            this.userInfo.name,
+            `[${this.templateName}] Found ${mismatched.length} paintable pixels.`
+        );
 
         // outline
         if (this.templateSettings.outlineMode) {
@@ -750,8 +859,7 @@ class WPlacer {
 
 // ---------- Persistence helpers ----------
 
-const loadJSON = (filename) =>
-    existsSync(filename) ? JSON.parse(readFileSync(filename, 'utf8')) : {};
+const loadJSON = (filename) => (existsSync(filename) ? JSON.parse(readFileSync(filename, 'utf8')) : {});
 const saveJSON = (filename, data) => writeFileSync(filename, JSON.stringify(data, null, 2));
 
 const users = loadJSON(USERS_FILE);
@@ -1184,7 +1292,11 @@ class TemplateManager {
             } catch (error) {
                 if (error.name === 'SuspensionError') {
                     const until = new Date(error.suspendedUntil).toLocaleString();
-                    log(wplacer.userInfo.id, wplacer.userInfo.name, `[${this.name}] 🛑 Account suspended until ${until}.`);
+                    log(
+                        wplacer.userInfo.id,
+                        wplacer.userInfo.name,
+                        `[${this.name}] 🛑 Account suspended until ${until}.`
+                    );
                     users[wplacer.userInfo.id].suspendedUntil = error.suspendedUntil;
                     saveUsers();
                     throw error;
@@ -1229,7 +1341,11 @@ class TemplateManager {
                 await wplacer.login(users[userId].cookies);
                 await wplacer.loadTiles();
                 const mismatchedPixels = wplacer._getMismatchedPixels(1, null); // Check all pixels, no skip, no color filter.
-                log('SYSTEM', 'wplacer', `[${this.name}] Check complete. Found ${mismatchedPixels.length} mismatched pixels.`);
+                log(
+                    'SYSTEM',
+                    'wplacer',
+                    `[${this.name}] Check complete. Found ${mismatchedPixels.length} mismatched pixels.`
+                );
                 return { wplacer, mismatchedPixels }; // Success
             } catch (error) {
                 logUserError(error, userId, users[userId].name, 'cycle pixel check');
@@ -1246,7 +1362,6 @@ class TemplateManager {
         log('SYSTEM', 'wplacer', `▶️ Starting template "${this.name}"...`);
         activePaintingTasks++;
 
-
         try {
             while (this.running) {
                 this.status = 'Checking for pixels...';
@@ -1254,19 +1369,23 @@ class TemplateManager {
                 // --- Find a working user and get mismatched pixels ---
                 const checkResult = await this._findWorkingUserAndCheckPixels();
                 if (!checkResult) {
-                    log('SYSTEM', 'wplacer', `[${this.name}] ❌ No working users found for pixel check. Retrying in 30s.`);
+                    log(
+                        'SYSTEM',
+                        'wplacer',
+                        `[${this.name}] ❌ No working users found for pixel check. Retrying in 30s.`
+                    );
                     await this.cancellableSleep(30_000);
                     continue;
                 }
                 let colorsToPaint;
                 const isColorMode = currentSettings.drawingOrder === 'color';
                 if (isColorMode) {
-                    const allColors = this.template.data.flat().filter((c) => c > 0);   
+                    const allColors = this.template.data.flat().filter((c) => c > 0);
                     const colorCounts = allColors.reduce((acc, color) => {
                         acc[color] = (acc[color] || 0) + 1;
                         return acc;
                     }, {});
-                    
+
                     const customOrder = getColorOrderForTemplate(this.templateId);
                     let sortedColors = Object.keys(colorCounts).map(Number);
 
@@ -1302,7 +1421,11 @@ class TemplateManager {
                 if (this.pixelsRemaining === 0) {
                     if (this.antiGriefMode) {
                         this.status = 'Monitoring for changes.';
-                        log('SYSTEM', 'wplacer', `[${this.name}] 🖼️ Template complete. Monitoring... Recheck in ${duration(currentSettings.antiGriefStandby)}.`);
+                        log(
+                            'SYSTEM',
+                            'wplacer',
+                            `[${this.name}] 🖼️ Template complete. Monitoring... Recheck in ${duration(currentSettings.antiGriefStandby)}.`
+                        );
                         await this.cancellableSleep(currentSettings.antiGriefStandby);
                         continue; // Restart the while loop to re-check for changes.
                     } else {
@@ -1319,13 +1442,18 @@ class TemplateManager {
                 // --- PAINTING LOGIC ---
                 // Determine which colors need to be painted based on the check results.
                 if (isColorMode) {
-                    const mismatchedColors = new Set(checkResult.mismatchedPixels.map(p => p.color));
+                    const mismatchedColors = new Set(checkResult.mismatchedPixels.map((p) => p.color));
                     const allColors = this.template.data.flat().filter((c) => c > 0);
-                    const colorCounts = allColors.reduce((acc, color) => ({ ...acc, [color]: (acc[color] || 0) + 1 }), {});
-                    
-                    let sortedColors = Object.keys(colorCounts).map(Number).sort((a, b) => (a === 1 ? -1 : b === 1 ? 1 : colorCounts[a] - colorCounts[b]));
-                    
-                    colorsToPaint = sortedColors.filter(c => mismatchedColors.has(c));
+                    const colorCounts = allColors.reduce(
+                        (acc, color) => ({ ...acc, [color]: (acc[color] || 0) + 1 }),
+                        {}
+                    );
+
+                    let sortedColors = Object.keys(colorCounts)
+                        .map(Number)
+                        .sort((a, b) => (a === 1 ? -1 : b === 1 ? 1 : colorCounts[a] - colorCounts[b]));
+
+                    colorsToPaint = sortedColors.filter((c) => mismatchedColors.has(c));
                     if (this.eraseMode && mismatchedColors.has(0)) {
                         colorsToPaint.push(0);
                     }
@@ -1335,22 +1463,34 @@ class TemplateManager {
 
                 for (const color of colorsToPaint) {
                     if (!this.running) break;
-                    
+
                     let highestDensityWithPixels = 1;
                     for (let density = currentSettings.pixelSkip; density > 1; density /= 2) {
-                        if (checkResult.mismatchedPixels.some(p => (color === null || p.color === color) && (p.localX + p.localY) % density === 0)) {
+                        if (
+                            checkResult.mismatchedPixels.some(
+                                (p) => (color === null || p.color === color) && (p.localX + p.localY) % density === 0
+                            )
+                        ) {
                             highestDensityWithPixels = density;
                             break;
                         }
                     }
                     if (isColorMode) {
-                        const colorName = color === 0 ? 'Erase' : (COLOR_NAMES[color] || 'Unknown');
+                        const colorName = color === 0 ? 'Erase' : COLOR_NAMES[color] || 'Unknown';
                     }
 
-                    for (this.currentPixelSkip = highestDensityWithPixels; this.currentPixelSkip >= 1; this.currentPixelSkip /= 2) {
+                    for (
+                        this.currentPixelSkip = highestDensityWithPixels;
+                        this.currentPixelSkip >= 1;
+                        this.currentPixelSkip /= 2
+                    ) {
                         if (!this.running) break;
-                        log('SYSTEM', 'wplacer', `[${this.name}] Starting pass (1/${this.currentPixelSkip}) for color ${isColorMode ? (COLOR_NAMES[color] || 'Erase') : 'All'}`);
-                        
+                        log(
+                            'SYSTEM',
+                            'wplacer',
+                            `[${this.name}] Starting pass (1/${this.currentPixelSkip}) for color ${isColorMode ? COLOR_NAMES[color] || 'Erase' : 'All'}`
+                        );
+
                         let passComplete = false;
                         while (this.running && !passComplete) {
                             if (this.userQueue.length === 0) {
@@ -1359,14 +1499,17 @@ class TemplateManager {
                                 this.userQueue = [...this.userIds];
                                 continue;
                             }
-                            
+
                             let foundUserForTurn = false;
                             const queueSize = this.userQueue.length;
                             for (let i = 0; i < queueSize; i++) {
                                 const userId = this.userQueue.shift();
                                 const now = Date.now();
 
-                                if (!users[userId] || (users[userId].suspendedUntil && now < users[userId].suspendedUntil)) {
+                                if (
+                                    !users[userId] ||
+                                    (users[userId].suspendedUntil && now < users[userId].suspendedUntil)
+                                ) {
                                     this.userQueue.push(userId);
                                     continue;
                                 }
@@ -1375,34 +1518,53 @@ class TemplateManager {
                                     if (!activeBrowserUsers.has(userId)) {
                                         activeBrowserUsers.add(userId);
                                         const w = new WPlacer({});
-                                        try { await w.login(users[userId].cookies); } catch (e) { logUserError(e, userId, users[userId].name, 'opportunistic resync'); } finally { activeBrowserUsers.delete(userId); }
+                                        try {
+                                            await w.login(users[userId].cookies);
+                                        } catch (e) {
+                                            logUserError(e, userId, users[userId].name, 'opportunistic resync');
+                                        } finally {
+                                            activeBrowserUsers.delete(userId);
+                                        }
                                     }
                                 }
-                                
+
                                 const predicted = ChargeCache.predict(userId, now);
-                                const threshold = predicted ? Math.max(1, Math.floor(predicted.max * currentSettings.chargeThreshold)) : Infinity;
-                                
+                                const threshold = predicted
+                                    ? Math.max(1, Math.floor(predicted.max * currentSettings.chargeThreshold))
+                                    : Infinity;
+
                                 if (predicted && Math.floor(predicted.count) >= threshold) {
                                     activeBrowserUsers.add(userId);
-                                    const wplacer = new WPlacer({ template: this.template, coords: this.coords, globalSettings: currentSettings, templateSettings: this, templateName: this.name });
+                                    const wplacer = new WPlacer({
+                                        template: this.template,
+                                        coords: this.coords,
+                                        globalSettings: currentSettings,
+                                        templateSettings: this,
+                                        templateName: this.name,
+                                    });
                                     try {
                                         const userInfo = await wplacer.login(users[userId].cookies);
                                         this.status = `Running user ${userInfo.name} | Pass (1/${this.currentPixelSkip})`;
-                                        log(userInfo.id, userInfo.name, `[${this.name}] 🔋 Predicted charges: ${Math.floor(predicted.count)}/${predicted.max}.`);
-                                        
+                                        log(
+                                            userInfo.id,
+                                            userInfo.name,
+                                            `[${this.name}] 🔋 Predicted charges: ${Math.floor(predicted.count)}/${predicted.max}.`
+                                        );
+
                                         await this._performPaintTurn(wplacer, color);
-                                        
+
                                         // A paint was attempted, we assume the pass is not yet complete and will re-evaluate.
                                         foundUserForTurn = true;
                                         await this.handleUpgrades(wplacer);
                                         await this.handleChargePurchases(wplacer);
                                     } catch (error) {
-                                        if (error.name !== 'SuspensionError') logUserError(error, userId, users[userId].name, 'perform paint turn');
+                                        if (error.name !== 'SuspensionError')
+                                            logUserError(error, userId, users[userId].name, 'perform paint turn');
                                     } finally {
                                         activeBrowserUsers.delete(userId);
                                         this.userQueue.push(userId);
                                     }
-                                    if (foundUserForTurn) break; 
+                                    if (foundUserForTurn) break;
                                 } else {
                                     this.userQueue.push(userId);
                                 }
@@ -1411,15 +1573,27 @@ class TemplateManager {
                             if (foundUserForTurn) {
                                 // Check if the pass is complete after a successful turn
                                 const postPaintCheck = await this._findWorkingUserAndCheckPixels();
-                                if(postPaintCheck){
-                                    const passPixels = postPaintCheck.mismatchedPixels.filter(p => (color === null || p.color === color) && (p.localX + p.localY) % this.currentPixelSkip === 0);
-                                    if(passPixels.length === 0) {
-                                        log('SYSTEM', 'wplacer', `[${this.name}] ✅ Pass (1/${this.currentPixelSkip}) complete.`);
+                                if (postPaintCheck) {
+                                    const passPixels = postPaintCheck.mismatchedPixels.filter(
+                                        (p) =>
+                                            (color === null || p.color === color) &&
+                                            (p.localX + p.localY) % this.currentPixelSkip === 0
+                                    );
+                                    if (passPixels.length === 0) {
+                                        log(
+                                            'SYSTEM',
+                                            'wplacer',
+                                            `[${this.name}] ✅ Pass (1/${this.currentPixelSkip}) complete.`
+                                        );
                                         passComplete = true;
                                     }
                                 }
                                 if (this.running && !passComplete && currentSettings.accountCooldown > 0) {
-                                    log('SYSTEM', 'wplacer', `[${this.name}] ⏱️ Waiting for cooldown (${duration(currentSettings.accountCooldown)}).`);
+                                    log(
+                                        'SYSTEM',
+                                        'wplacer',
+                                        `[${this.name}] ⏱️ Waiting for cooldown (${duration(currentSettings.accountCooldown)}).`
+                                    );
                                     await this.cancellableSleep(currentSettings.accountCooldown);
                                 }
                             } else {
@@ -1432,7 +1606,11 @@ class TemplateManager {
                                 });
                                 const waitTime = (cooldowns.length > 0 ? Math.min(...cooldowns) : 60_000) + 2000;
                                 this.status = 'Waiting for charges.';
-                                log('SYSTEM', 'wplacer', `[${this.name}] ⏳ No users ready. Waiting ~${duration(waitTime)}.`);
+                                log(
+                                    'SYSTEM',
+                                    'wplacer',
+                                    `[${this.name}] ⏳ No users ready. Waiting ~${duration(waitTime)}.`
+                                );
                                 await this.cancellableSleep(waitTime);
                                 log('SYSTEM', 'wplacer', `[${this.name}] 🫃 Woke up. Re-evaluating...`);
                             }
@@ -1448,7 +1626,6 @@ class TemplateManager {
         }
     }
 }
-
 
 // ---------- Express setup ----------
 
@@ -1492,43 +1669,43 @@ let colorOrdering = loadColorOrdering();
 // Extract unique colors from template data
 function getColorsInTemplate(templateData) {
     if (!templateData?.data) return [];
-    
+
     const uniqueColors = new Set();
-    
+
     // Flatten and filter in one pass
-    templateData.data.flat().forEach(colorId => {
+    templateData.data.flat().forEach((colorId) => {
         if (colorId > 0) uniqueColors.add(colorId);
     });
-    
+
     return Array.from(uniqueColors).sort((a, b) => a - b);
 }
 
 // Load color ordering from disk
 function loadColorOrdering() {
     const orderingPath = path.join(DATA_DIR, 'color_ordering.json');
-    
+
     if (existsSync(orderingPath)) {
         try {
             const data = JSON.parse(readFileSync(orderingPath, 'utf8'));
             return {
                 global: data.global || [...defaultColorOrder],
-                templates: data.templates || {}
+                templates: data.templates || {},
             };
         } catch (e) {
             console.error('Error loading color ordering:', e.message);
         }
     }
-    
+
     return {
         global: [...defaultColorOrder],
-        templates: {}
+        templates: {},
     };
 }
 
 // Save color ordering to disk
 function saveColorOrdering() {
     const orderingPath = path.join(DATA_DIR, 'color_ordering.json');
-    
+
     try {
         writeFileSync(orderingPath, JSON.stringify(colorOrdering, null, 2));
         console.log('Color ordering saved successfully');
@@ -1540,12 +1717,12 @@ function saveColorOrdering() {
 
 // Helper to get color order for specific context
 function getColorOrder(templateId = null) {
-    return templateId && colorOrdering.templates[templateId] 
+    return templateId && colorOrdering.templates[templateId]
         ? colorOrdering.templates[templateId]
         : colorOrdering.global;
 }
 
-// Helper to set color order for specific context  
+// Helper to set color order for specific context
 function setColorOrder(order, templateId = null) {
     if (templateId) {
         colorOrdering.templates[templateId] = [...order];
@@ -1557,7 +1734,7 @@ function setColorOrder(order, templateId = null) {
 
 const validateColorIds = (order) => {
     const validIds = new Set(Object.values(palette));
-    return order.filter(id => Number.isInteger(id) && validIds.has(id));
+    return order.filter((id) => Number.isInteger(id) && validIds.has(id));
 };
 
 // ---------- API ----------
@@ -1713,7 +1890,7 @@ app.post('/users/status', async (_req, res) => {
 // Templates
 app.get('/templates', (req, res) => {
     const templateList = {};
-    
+
     for (const id in templates) {
         const manager = templates[id];
         try {
@@ -1725,7 +1902,7 @@ app.get('/templates', (req, res) => {
                 console.warn(`Could not generate share code for template ${id}: ${shareCodeError.message}`);
                 shareCode = null; // Don't include invalid share code
             }
-            
+
             templateList[id] = {
                 id: id,
                 name: manager.name,
@@ -1749,14 +1926,14 @@ app.get('/templates', (req, res) => {
                     width: manager.template.width,
                     height: manager.template.height,
                     data: manager.template.data,
-                    shareCode: shareCode
-                }
+                    shareCode: shareCode,
+                },
             };
         } catch (error) {
             console.warn(`Error processing template ${id} for API response: ${error.message}`);
         }
     }
-    
+
     res.json(templateList);
 });
 
@@ -1941,28 +2118,28 @@ app.get('/canvas', async (req, res) => {
 // Get color ordering
 app.get('/color-ordering', (req, res) => {
     const { templateId } = req.query;
-    
+
     if (templateId && templates[templateId]) {
         const availableColors = getColorsInTemplate(templates[templateId].template);
-        const currentOrder = getColorOrder(templateId).filter(id => availableColors.includes(id));
+        const currentOrder = getColorOrder(templateId).filter((id) => availableColors.includes(id));
         res.json({ order: currentOrder, availableColors, filteredByTemplate: true });
     } else {
-        res.json({ 
-            order: colorOrdering.global, 
-            availableColors: Object.values(palette), 
-            filteredByTemplate: false 
+        res.json({
+            order: colorOrdering.global,
+            availableColors: Object.values(palette),
+            filteredByTemplate: false,
         });
     }
 });
 
-// Update global color ordering  
+// Update global color ordering
 app.put('/color-ordering/global', (req, res) => {
     const validOrder = validateColorIds(req.body.order || []);
-    
+
     if (!validOrder.length) {
         return res.status(400).json({ error: 'No valid color IDs provided' });
     }
-    
+
     setColorOrder(validOrder);
     res.json({ success: true });
 });
@@ -1971,16 +2148,16 @@ app.put('/color-ordering/global', (req, res) => {
 app.put('/color-ordering/template/:templateId', (req, res) => {
     const { templateId } = req.params;
     const template = templates[templateId];
-    
+
     if (!template) {
         return res.status(400).json({ error: 'Template not found' });
     }
-    
+
     const validOrder = validateColorIds(req.body.order || []);
     if (!validOrder.length) {
         return res.status(400).json({ error: 'No valid color IDs provided' });
     }
-    
+
     setColorOrder(validOrder, templateId);
     log('SYSTEM', 'color-ordering', `Template "${template.name}" color order updated (${validOrder.length} colors)`);
     res.json({ success: true });
@@ -1989,38 +2166,38 @@ app.put('/color-ordering/template/:templateId', (req, res) => {
 // Reset template color ordering
 app.delete('/color-ordering/template/:templateId', (req, res) => {
     const { templateId } = req.params;
-    
+
     if (colorOrdering.templates[templateId]) {
         delete colorOrdering.templates[templateId];
         saveColorOrdering();
-        
+
         const templateName = templates[templateId]?.name || 'Unknown';
         log('SYSTEM', 'color-ordering', `Template "${templateName}" color order reset to global`);
     }
-    
+
     res.json({ success: true });
 });
 
 // Get template colors
 app.get('/template/:id/colors', (req, res) => {
     const template = templates[req.params.id];
-    
+
     if (!template) {
         return res.status(400).json({ error: 'Template not found' });
     }
-    
+
     const colorsInTemplate = getColorsInTemplate(template.template);
-    const colorInfo = colorsInTemplate.map(colorId => ({
+    const colorInfo = colorsInTemplate.map((colorId) => ({
         id: colorId,
         name: COLOR_NAMES[colorId] || `Color ${colorId}`,
-        rgb: Object.keys(palette).find(key => palette[key] === colorId) || null
+        rgb: Object.keys(palette).find((key) => palette[key] === colorId) || null,
     }));
-    
+
     res.json({
         templateId: req.params.id,
         templateName: template.name,
         colors: colorInfo,
-        totalUniqueColors: colorsInTemplate.length
+        totalUniqueColors: colorsInTemplate.length,
     });
 });
 
@@ -2083,7 +2260,11 @@ const runKeepAlive = async () => {
         return;
     }
 
-    log('SYSTEM', 'KeepAlive', `Found ${usersToCheck.length} idle or anti-grief users to check out of ${allUserIds.length} total users.`);
+    log(
+        'SYSTEM',
+        'KeepAlive',
+        `Found ${usersToCheck.length} idle or anti-grief users to check out of ${allUserIds.length} total users.`
+    );
 
     let successCount = 0;
     let failCount = 0;
@@ -2111,14 +2292,15 @@ const runKeepAlive = async () => {
 
 // ---------- Startup ----------
 const diffVer = (v1, v2) => {
-  const [a1, b1, c1] = v1.split(".").map(Number);
-  const [a2, b2, c2] = v2.split(".").map(Number);
-  return a1 !== a2 ? (a1 - a2) * 100 : b1 !== b2 ? (b1 - b2) * 10 : c1 - c2;
+    const [a1, b1, c1] = v1.split('.').map(Number);
+    const [a2, b2, c2] = v2.split('.').map(Number);
+    return a1 !== a2 ? (a1 - a2) * 100 : b1 !== b2 ? (b1 - b2) * 10 : c1 - c2;
 };
 (async () => {
     console.clear();
     const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
-    console.log(gradient(["#EF8F20", "#CB3D27", "#A82421"])(`                           ████
+    console.log(
+        gradient(['#EF8F20', '#CB3D27', '#A82421'])(`                           ████
                           ▒▒███
  █████ ███ █████ ████████  ▒███   ██████    ██████   ██████  ████████
 ▒▒███ ▒███▒▒███ ▒▒███▒▒███ ▒███  ▒▒▒▒▒███  ███▒▒███ ███▒▒███▒▒███▒▒███
@@ -2128,16 +2310,22 @@ const diffVer = (v1, v2) => {
    ▒▒▒▒ ▒▒▒▒     ▒███▒▒▒  ▒▒▒▒▒  ▒▒▒▒▒▒▒▒  ▒▒▒▒▒▒   ▒▒▒▒▒▒  ▒▒▒▒▒
                  ▒███
                  █████
-                ▒▒▒▒▒                                          v${version}`));
+                ▒▒▒▒▒                                          v${version}`)
+    );
     // check versions (dont delete this ffs)
     try {
-        const githubPackage = await fetch("https://raw.githubusercontent.com/luluwaffless/wplacer/refs/heads/main/package.json");
+        const githubPackage = await fetch(
+            'https://raw.githubusercontent.com/luluwaffless/wplacer/refs/heads/main/package.json'
+        );
         const githubVersion = (await githubPackage.json()).version;
         const diff = diffVer(version, githubVersion);
-        if (diff !== 0) console.warn(`${diff < 0 ? "⚠️ Outdated version! Please update using \"git pull\"." : "🤖 Unreleased."}\n  GitHub: ${githubVersion}\n  Local: ${version} (${diff})`);
+        if (diff !== 0)
+            console.warn(
+                `${diff < 0 ? '⚠️ Outdated version! Please update using "git pull".' : '🤖 Unreleased.'}\n  GitHub: ${githubVersion}\n  Local: ${version} (${diff})`
+            );
     } catch {
-        console.warn("⚠️ Could not check for updates.");
-    };
+        console.warn('⚠️ Could not check for updates.');
+    }
 
     migrateOldTemplatesIfNeeded();
 
@@ -2155,11 +2343,11 @@ const diffVer = (v1, v2) => {
                 data,
                 shareCode: te.shareCode ?? shareCodeFromTemplate({ width: w, height: h, data }),
             };
-        };
+        }
         if (te?.shareCode) {
             const dec = templateFromShareCode(te.shareCode);
             return { width: dec.width, height: dec.height, data: dec.data, shareCode: te.shareCode };
-        };
+        }
         throw new Error('template missing data/shareCode');
     };
 
@@ -2189,14 +2377,16 @@ const diffVer = (v1, v2) => {
             } else console.warn(`⚠️ Template "${t.name}" not loaded because assigned user(s) are missing.`);
         } catch (e) {
             console.error(`⚠️ Skipping template ${id}: ${e.message}`);
-        };
-    };
+        }
+    }
 
     //Load color ordering on startup
     colorOrdering = loadColorOrdering();
 
     loadProxies();
-    console.log(`✅ Loaded ${Object.keys(templates).length} templates, ${Object.keys(users).length} users, ${loadedProxies.length} proxies.`);
+    console.log(
+        `✅ Loaded ${Object.keys(templates).length} templates, ${Object.keys(users).length} users, ${loadedProxies.length} proxies.`
+    );
 
     const probe = Array.from(new Set([APP_PRIMARY_PORT, ...APP_FALLBACK_PORTS]));
     function tryListen(idx = 0) {
@@ -2206,48 +2396,53 @@ const diffVer = (v1, v2) => {
         }
         const port = probe[idx];
         const server = app.listen(port, APP_HOST);
-            // --- Attach WebSocket server for logs ---
-            if (!wsLogServer) {
-                wsLogServer = new WebSocketServer({ server, path: '/ws-logs' });
+        // --- Attach WebSocket server for logs ---
+        if (!wsLogServer) {
+            wsLogServer = new WebSocketServer({ server, path: '/ws-logs' });
 
-                wsLogServer.on('connection', (ws, req) => {
-                    // URL: ws://host/ws-logs?type=logs|errors
-                    const url = new URL(req.url, `http://${req.headers.host}`);
-                    const type = url.searchParams.get('type') === 'errors' ? 'errors' : 'logs';
-                    wsClients[type].add(ws);
-                    // Send initial log history (last 200 lines)
-                    try {
-                        const file = path.join(DATA_DIR, type + '.log');
-                        const data = readFileSync(file, 'utf8');
-                        const lines = data.split(/\r?\n/).filter(Boolean);
-                        ws.send(JSON.stringify({ initial: lines.slice(-200) }));
-                    } catch {}
-                    ws.on('close', () => wsClients[type].delete(ws));
+            wsLogServer.on('connection', (ws, req) => {
+                // URL: ws://host/ws-logs?type=logs|errors
+                const url = new URL(req.url, `http://${req.headers.host}`);
+                const type = url.searchParams.get('type') === 'errors' ? 'errors' : 'logs';
+                wsClients[type].add(ws);
+                // Send initial log history (last 200 lines)
+                try {
+                    const file = path.join(DATA_DIR, type + '.log');
+                    const data = readFileSync(file, 'utf8');
+                    const lines = data.split(/\r?\n/).filter(Boolean);
+                    ws.send(JSON.stringify({ initial: lines.slice(-200) }));
+                } catch {}
+                ws.on('close', () => wsClients[type].delete(ws));
+            });
+
+            // Watch logs.log and errors.log for changes
+            const logFiles = [
+                { file: path.join(DATA_DIR, 'logs.log'), type: 'logs' },
+                { file: path.join(DATA_DIR, 'errors.log'), type: 'errors' },
+            ];
+            for (const { file, type } of logFiles) {
+                let lastSize = 0;
+                try {
+                    lastSize = statSync(file).size;
+                } catch {}
+                watch(file, { persistent: false }, (event) => {
+                    if (event === 'change') {
+                        try {
+                            const stats = statSync(file);
+                            if (stats.size > lastSize) {
+                                const fd = readFileSync(file);
+                                const newData = fd.slice(lastSize).toString();
+                                newData
+                                    .split(/\r?\n/)
+                                    .filter(Boolean)
+                                    .forEach((line) => broadcastLog(type, line));
+                                lastSize = stats.size;
+                            }
+                        } catch {}
+                    }
                 });
-
-                // Watch logs.log and errors.log for changes
-                const logFiles = [
-                    { file: path.join(DATA_DIR, 'logs.log'), type: 'logs' },
-                    { file: path.join(DATA_DIR, 'errors.log'), type: 'errors' }
-                ];
-                for (const { file, type } of logFiles) {
-                    let lastSize = 0;
-                    try { lastSize = statSync(file).size; } catch {}
-                    watch(file, { persistent: false }, (event) => {
-                        if (event === 'change') {
-                            try {
-                                const stats = statSync(file);
-                                if (stats.size > lastSize) {
-                                    const fd = readFileSync(file);
-                                    const newData = fd.slice(lastSize).toString();
-                                    newData.split(/\r?\n/).filter(Boolean).forEach(line => broadcastLog(type, line));
-                                    lastSize = stats.size;
-                                }
-                            } catch {}
-                        }
-                    });
-                }
             }
+        }
         server.on('listening', () => {
             const url = `http://localhost:${port}`;
             console.log(`✅ Server listening on ${url}`);
@@ -2255,7 +2450,11 @@ const diffVer = (v1, v2) => {
             if (currentSettings.openBrowserOnStart) openBrowser(url);
 
             setInterval(runKeepAlive, currentSettings.keepAliveCooldown);
-            log('SYSTEM', 'KeepAlive', `🔄 User session keep-alive started. Interval: ${duration(currentSettings.keepAliveCooldown)}.`);
+            log(
+                'SYSTEM',
+                'KeepAlive',
+                `🔄 User session keep-alive started. Interval: ${duration(currentSettings.keepAliveCooldown)}.`
+            );
 
             autostartedTemplates.forEach((id) => {
                 const manager = templates[id];
@@ -2273,8 +2472,8 @@ const diffVer = (v1, v2) => {
                     } else {
                         manager.userIds.forEach((uid) => activeTemplateUsers.add(uid));
                         manager.start().catch((e) => log(id, manager.masterName, 'Error autostarting template', e));
-                    };
-                };
+                    }
+                }
             });
         });
         server.on('error', (err) => {
@@ -2288,8 +2487,8 @@ const diffVer = (v1, v2) => {
             } else {
                 console.error('❌ Server error:', err);
                 process.exit(1);
-            };
+            }
         });
-    };
+    }
     tryListen(0);
 })();
