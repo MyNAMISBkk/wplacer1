@@ -38,9 +38,9 @@ const pollForTokenRequest = async () => {
 
 const initiateReload = async () => {
     try {
-        const tabs = await chrome.tabs.query({ url: "https://wplace.live/*" });
+        const tabs = await chrome.tabs.query({ url: "https://staging.wplace.live/*" });
         if (tabs.length === 0) {
-            console.warn("wplacer: Token requested, but no wplace.live tabs are open.");
+            console.warn("wplacer: Token requested, but no staging.wplace.live tabs are open.");
             return;
         }
         const targetTab = tabs.find(t => t.active) || tabs[0];
@@ -49,7 +49,7 @@ const initiateReload = async () => {
     } catch (error) {
         // It's possible the content script isn't loaded yet, so we can try a direct reload as a fallback.
         console.error("wplacer: Error sending reload message to tab, falling back to direct reload.", error);
-        const targetTab = (await chrome.tabs.query({ url: "https://wplace.live/*" }))[0];
+        const targetTab = (await chrome.tabs.query({ url: "https://staging.wplace.live/*" }))[0];
         if (targetTab) {
             chrome.tabs.reload(targetTab.id);
         }
@@ -61,8 +61,8 @@ const sendCookie = async (callback) => {
     const getCookie = (details) => new Promise(resolve => chrome.cookies.get(details, cookie => resolve(cookie)));
 
     const [jCookie, sCookie] = await Promise.all([
-        getCookie({ url: "https://backend.wplace.live", name: "j" }),
-        getCookie({ url: "https://backend.wplace.live", name: "s" })
+        getCookie({ url: "https://backend-staging.wplace.live", name: "j" }),
+        getCookie({ url: "https://backend-staging.wplace.live", name: "s" })
     ]);
 
     if (!jCookie) {
@@ -89,7 +89,7 @@ const sendCookie = async (callback) => {
 };
 
 const quickLogout = (callback) => {
-    const origin = "https://backend.wplace.live/";
+    const origin = "https://backend-staging.wplace.live/";
     console.log(`wplacer: Clearing browsing data for ${origin}`);
     chrome.browsingData.remove({
         origins: [origin]
@@ -107,8 +107,8 @@ const quickLogout = (callback) => {
             console.error("wplacer: Error clearing browsing data.", chrome.runtime.lastError);
             if (callback) callback({ success: false, error: "Failed to clear data." });
         } else {
-            console.log("wplacer: Browsing data cleared successfully. Reloading wplace.live tabs.");
-            chrome.tabs.query({ url: "https://wplace.live/*" }, (tabs) => {
+            console.log("wplacer: Browsing data cleared successfully. Reloading staging.wplace.live tabs.");
+            chrome.tabs.query({ url: "https://staging.wplace.live/*" }, (tabs) => {
                 if (tabs && tabs.length > 0) {
                     tabs.forEach(tab => chrome.tabs.reload(tab.id));
                 }
@@ -141,8 +141,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 });
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-    if (changeInfo.status === 'complete' && tab.url?.startsWith("https://wplace.live")) {
-        console.log("wplacer: wplace.live tab loaded. Sending cookie.");
+    if (changeInfo.status === 'complete' && tab.url?.startsWith("https://staging.wplace.live")) {
+        console.log("wplacer: staging.wplace.live tab loaded. Sending cookie.");
         sendCookie(response => console.log(`wplacer: Cookie send status: ${response.success ? 'Success' : 'Failed'}`));
     }
 });

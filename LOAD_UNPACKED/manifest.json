@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "wplacer",
-  "version": "4.2",
-  "description": "Automatically sends session and Turnstile tokens from wplace.live to a wplacer server.",
+  "name": "wplacer (Staging)",
+  "version": "4.2-staging",
+  "description": "Automatically sends session and Turnstile tokens from staging.wplace.live to a wplacer server.",
   "permissions": [
     "storage",
     "cookies",
@@ -11,8 +11,8 @@
     "browsingData"
   ],
   "host_permissions": [
-    "https://wplace.live/",
-    "https://backend.wplace.live/",
+    "https://staging.wplace.live/",
+    "https://backend-staging.wplace.live/",
     "http://127.0.0.1/*"
   ],
   "action": {
@@ -28,7 +28,7 @@
   "content_scripts": [
     {
       "matches": [
-        "https://wplace.live/*"
+        "https://staging.wplace.live/*"
       ],
       "js": [
         "content.js"
