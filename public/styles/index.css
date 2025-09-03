@@ -98,6 +98,82 @@ p.credits a img {
     height: 1.2em;
 }
 
+/* App shell layout */
+.app-shell {
+    display: flex;
+    gap: 20px;
+}
+.sidebar {
+    width: 220px;
+    background: var(--background-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 12px;
+    align-self: flex-start;
+    position: sticky;
+    top: 16px;
+}
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px 12px 10px;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 10px;
+}
+.sidebar-header img { width: 20px; height: 20px; }
+.app-name { font-weight: 700; color: var(--text-primary); }
+.sidebar-nav { display: flex; flex-direction: column; gap: 6px; }
+.nav-item {
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 10px 12px;
+    border-radius: 8px;
+    justify-content: flex-start;
+    gap: 10px;
+}
+.nav-item img { width: 16px; height: 16px; filter: none; opacity: .8; }
+.nav-item:hover { background: var(--background-primary); }
+.nav-item.active { outline: 2px solid var(--accent-primary); }
+
+.content-area { flex: 1; }
+.content-topbar { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+.top-links { display: inline-flex; align-items: center; gap: 8px; color: var(--text-secondary); }
+.top-links a { color: var(--text-secondary); text-decoration: none; }
+.top-links a:hover { color: var(--text-primary); text-decoration: underline; }
+.dot { opacity: .6; }
+
+.dashboard-card {
+    background: var(--background-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+}
+.dashboard-head { display: flex; align-items: baseline; gap: 12px; }
+.muted { color: var(--text-secondary); margin: 0; }
+.actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+}
+.dashboard-footer {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.dashboard-footer a { color: var(--text-secondary); text-decoration: underline; }
+.dashboard-footer a:hover { color: var(--text-primary); }
+
+.visually-hidden { display: none; }
+
 /* Logs Viewer */
 .logs-container {
     background: var(--background-tertiary);
