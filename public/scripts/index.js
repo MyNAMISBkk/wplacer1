@@ -1491,12 +1491,15 @@ const updateColorGridForImage = (imageColorIds) => {
 };
 
 // ---- Side/top navigation wiring ----
+const setActiveNav = (id) => {
+    document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('active', btn.id === id));
+};
 const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', (e) => { e.preventDefault?.(); fn(); }); };
-bind('navDashboard', () => changeTab('main'));
-bind('navManageUsers', () => openManageUsers.click());
-bind('navAddTemplate', () => openAddTemplate.click());
-bind('navManageTemplates', () => openManageTemplates.click());
-bind('navLogsViewer', () => openLogsViewer.click());
-bind('navSettings', () => openSettings.click());
-bind('topHomeLink', () => changeTab('main'));
-bind('topSettingsLink', () => openSettings.click());
+bind('navDashboard', () => { setActiveNav('navDashboard'); changeTab('main'); });
+bind('navManageUsers', () => { setActiveNav('navManageUsers'); openManageUsers.click(); });
+bind('navAddTemplate', () => { setActiveNav('navAddTemplate'); openAddTemplate.click(); });
+bind('navManageTemplates', () => { setActiveNav('navManageTemplates'); openManageTemplates.click(); });
+bind('navLogsViewer', () => { setActiveNav('navLogsViewer'); openLogsViewer.click(); });
+bind('navSettings', () => { setActiveNav('navSettings'); openSettings.click(); });
+bind('topHomeLink', () => { setActiveNav('navDashboard'); changeTab('main'); });
+bind('topSettingsLink', () => { setActiveNav('navSettings'); openSettings.click(); });
