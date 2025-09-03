@@ -1489,3 +1489,14 @@ const updateColorGridForImage = (imageColorIds) => {
     const imageColors = imageColorIds.map(id => [Object.keys(colors).find(rgb => colors[rgb].id === id), colors[Object.keys(colors).find(rgb => colors[rgb].id === id)]]).filter(([rgb]) => rgb);
     buildGrid(imageColors);
 };
+
+// ---- Side/top navigation wiring ----
+const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', (e) => { e.preventDefault?.(); fn(); }); };
+bind('navDashboard', () => changeTab('main'));
+bind('navManageUsers', () => openManageUsers.click());
+bind('navAddTemplate', () => openAddTemplate.click());
+bind('navManageTemplates', () => openManageTemplates.click());
+bind('navLogsViewer', () => openLogsViewer.click());
+bind('navSettings', () => openSettings.click());
+bind('topHomeLink', () => changeTab('main'));
+bind('topSettingsLink', () => openSettings.click());
